@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kaze's Official Mod Menu — Preview</title>
+<style>
+:root{--accent:#873cff;--panel:#111018;--line:var(--accent);--text:#f5f1ff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 10%,#24104b,#080710 65%);color:var(--text);font:16px Arial,sans-serif;display:grid;place-items:center;padding:18px}
+.panel{width:min(94vw,560px);background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 0 30px #0009,0 0 18px color-mix(in srgb,var(--accent),transparent 45%)}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #393342;padding-bottom:14px}
+h1{font-size:clamp(20px,4vw,28px);margin:0}
+.badge{font-size:11px;color:#c9b9e8;letter-spacing:1px;margin-top:6px}
+.status{background:#211b2b;border-radius:10px;padding:10px;margin:18px 0;font-size:13px;color:#d8c9f4}
+.nav,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0}
+button,select,input{font:inherit}
+button{background:#292333;color:white;border:1px solid #514263;border-radius:10px;padding:12px 15px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid white}
+button.primary{background:var(--accent);border-color:var(--accent);font-weight:bold;flex:1}
+#vrPanel{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#vrPanel button{flex:1}
+#vrStatus{font-size:12px;color:#cdb9eb;margin:8px 0}
+body.vr-active{padding:0;display:block}body.vr-active .panel{display:none}
+button:active{transform:scale(.98)}
+#pageTitle{font-weight:bold;text-align:center;font-size:14px;flex:1}
+.feature{display:flex;justify-content:space-between;align-items:center;background:#1c1824;border:1px solid #383044;border-radius:12px;padding:14px;margin:9px 0}
+.feature small{display:block;color:#b7abc8;margin-top:4px}
+.switch{width:54px;height:30px;border-radius:30px;background:#514b5b;padding:3px;position:relative;flex:none}
+.switch:after{content:"";display:block;width:24px;height:24px;background:white;border-radius:50%;transition:.15s}
+.switch.on{background:var(--accent)}
+.switch.on:after{transform:translateX(24px)}
+label.setting{display:block;background:#1c1824;border:1px solid #383044;border-radius:12px;padding:14px;margin:10px 0}
+label.setting input{display:block;width:100%;margin-top:12px;accent-color:var(--accent)}
+#color{height:42px;width:100%;margin-top:10px;background:transparent;border:0}
+.note{font-size:12px;line-height:1.5;color:#bcb2ca;margin-top:15px}
+footer{text-align:center;font-size:10px;color:#8f849e;margin-top:18px;letter-spacing:.5px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main class="panel">
+<header><div><h1>Kaze's Official Mod Menu</h1><div class="badge">QUEST 3S • VR UI PREVIEW</div></div><div>◆</div></header>
+<div class="status" id="status" role="status">Ready — preview controls are working locally.</div>
+<div id="vrPanel"><button class="primary" id="enterVR">ENTER FLOATING VR</button></div><div id="vrStatus">VR mode needs Meta Quest Browser and a secure HTTPS website. The normal preview buttons continue to work here.</div>
+<div class="nav"><button id="prev" aria-label="Previous page">‹</button><div id="pageTitle">PAGE 1 — TEST CONTROLS</div><button id="next" aria-label="Next page">›</button></div>
+<section id="page1">
+<div class="feature"><div><b>Speed toggle</b><small>Visual UI demo only</small></div><button class="switch" aria-label="Toggle speed" aria-pressed="false"></button></div>
+<div class="feature"><div><b>Jump toggle</b><small>Visual UI demo only</small></div><button class="switch" aria-label="Toggle jump" aria-pressed="false"></button></div>
+<div class="feature"><div><b>Low gravity</b><small>Visual UI demo only</small></div><button class="switch" aria-label="Toggle low gravity" aria-pressed="false"></button></div>
+<div class="feature"><div><b>Fly toggle</b><small>Visual UI demo only</small></div><button class="switch" aria-label="Toggle fly" aria-pressed="false"></button></div>
+</section>
+<section id="page2" class="hidden">
+<label class="setting">Menu accent color<input id="color" type="color" value="#873cff"></label>
+<div class="actions"><button data-color="#873cff">Purple</button><button data-color="#278bff">Blue</button><button data-color="#22b879">Green</button><button data-color="#ed4caa">Pink</button></div>
+<label class="setting">Menu size<input id="scale" type="range" min="85" max="115" value="100"><span id="scaleValue">100%</span></label>
+<label class="setting">Menu transparency<input id="opacity" type="range" min="55" max="100" value="100"><span id="opacityValue">100%</span></label>
+</section>
+<section id="page3" class="hidden">
+<div class="feature"><div><b>Save settings</b><small>Save this preview's appearance</small></div><button id="save">SAVE</button></div>
+<div class="feature"><div><b>Reset preview</b><small>Turn off demo toggles and restore defaults</small></div><button id="reset">RESET</button></div>
+<div class="feature"><div><b>Open Gym Class</b><small>Launch is not connected in this preview</small></div><button id="launch">OPEN</button></div>
+</section>
+<div class="actions"><button id="panic">PANIC / RESET</button></div>
+<p class="note">This is a standalone interface preview. The switches only demonstrate the menu UI; they do not change Gym Class or any game's gameplay. A real Quest app and an authorized game integration would be separate steps.</p>
+<footer>KAZE'S OFFICIAL MOD MENU • PREVIEW BUILD</footer>
+</main>
+<script>
+const pages=[document.querySelector('#page1'),document.querySelector('#page2'),document.querySelector('#page3')];
+let page=0;
+function showPage(){pages.forEach((p,i)=>p.classList.toggle('hidden',i!==page));document.querySelector('#pageTitle').textContent=['PAGE 1 — TEST CONTROLS','PAGE 2 — APPEARANCE','PAGE 3 — SETTINGS'][page]}
+function say(t){document.querySelector('#status').textContent=t}
+document.querySelector('#prev').addEventListener('click',()=>{page=(page+2)%3;showPage()});
+document.querySelector('#next').addEventListener('click',()=>{page=(page+1)%3;showPage()});
+document.querySelectorAll('.switch').forEach(b=>b.addEventListener('click',()=>{let on=b.classList.toggle('on');b.setAttribute('aria-pressed',String(on));say(b.getAttribute('aria-label')+(on?' enabled in preview.':' disabled in preview.'))}));
+function setColor(c){document.documentElement.style.setProperty('--accent',c);document.querySelector('#color').value=c;localStorage.setItem('kazeColor',c);say('Accent color changed.')}
+document.querySelector('#color').addEventListener('input',e=>setColor(e.target.value));
+document.querySelectorAll('[data-color]').forEach(b=>b.addEventListener('click',()=>setColor(b.dataset.color)));
+document.querySelector('#scale').addEventListener('input',e=>{document.querySelector('#scaleValue').textContent=e.target.value+'%';document.querySelector('.panel').style.transform='scale('+e.target.value/100+')';localStorage.setItem('kazeScale',e.target.value)});
+document.querySelector('#opacity').addEventListener('input',e=>{document.querySelector('#opacityValue').textContent=e.target.value+'%';document.querySelector('.panel').style.opacity=e.target.value/100;localStorage.setItem('kazeOpacity',e.target.value)});
+document.querySelector('#save').addEventListener('click',()=>{localStorage.setItem('kazeSaved','yes');say('Preview settings saved on this browser.')});
+function reset(){document.querySelectorAll('.switch').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});setColor('#873cff');document.querySelector('#scale').value=100;document.querySelector('#scaleValue').textContent='100%';document.querySelector('.panel').style.transform='scale(1)';document.querySelector('#opacity').value=100;document.querySelector('#opacityValue').textContent='100%';document.querySelector('.panel').style.opacity=1;say('Preview reset.')}
+document.querySelector('#reset').addEventListener('click',reset);
+document.querySelector('#panic').addEventListener('click',reset);
+document.querySelector('#launch').addEventListener('click',()=>say('Gym Class launch is not connected in this preview.'));
+const saved=localStorage.getItem('kazeColor');if(saved)setColor(saved);const savedScale=localStorage.getItem('kazeScale');if(savedScale){document.querySelector('#scale').value=savedScale;document.querySelector('#scaleValue').textContent=savedScale+'%';document.querySelector('.panel').style.transform='scale('+savedScale/100+')'}const savedOpacity=localStorage.getItem('kazeOpacity');if(savedOpacity){document.querySelector('#opacity').value=savedOpacity;document.querySelector('#opacityValue').textContent=savedOpacity+'%';document.querySelector('.panel').style.opacity=savedOpacity/100}showPage();
+</script>
+
+<script type="module">
+const vrStatus=document.querySelector('#vrStatus');
+document.querySelector('#enterVR').addEventListener('click',async()=>{
+ try{
+  if(!navigator.xr) throw new Error('WebXR is unavailable. Host this same HTML file on an HTTPS website, then open it in Meta Quest Browser.');
+  if(!await navigator.xr.isSessionSupported('immersive-vr')) throw new Error('This browser does not support immersive VR. Open the page in Meta Quest Browser.');
+  const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;renderer.setClearColor(0x090711);document.body.appendChild(renderer.domElement);
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x090711);
+  const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.01,30);
+  const group=new THREE.Group();group.position.set(0,0,-1.55);scene.add(group);
+  const board=document.createElement('canvas');board.width=1024;board.height=720;const c=board.getContext('2d');const tex=new THREE.CanvasTexture(board);tex.colorSpace=THREE.SRGBColorSpace;
+  const material=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide});
+  const plane=new THREE.Mesh(new THREE.PlaneGeometry(1.45,1.02),material);group.add(plane);
+  const hitTargets=[];let pageNow=0,dragging=false,offset=new THREE.Vector3();
+  function paint(){c.clearRect(0,0,1024,720);c.fillStyle='#111018';c.fillRect(0,0,1024,720);c.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#873cff';c.lineWidth=8;c.strokeRect(5,5,1014,710);c.fillStyle='#fff';c.font='bold 38px Arial';c.fillText("Kaze's Official Mod Menu",34,62);c.fillStyle='#cdb9eb';c.font='18px Arial';c.fillText('QUEST 3S • FLOATING VR MENU',36,96);c.fillStyle='#2b2038';c.fillRect(30,120,964,56);c.fillStyle='#fff';c.font='20px Arial';c.fillText(['PAGE 1 — TEST CONTROLS','PAGE 2 — APPEARANCE','PAGE 3 — SETTINGS'][pageNow],52,156);c.fillStyle='#fff';c.font='22px Arial';c.fillText('‹ PREVIOUS',60,220);c.fillText('NEXT ›',820,220);
+   let names=pageNow===0?['Speed','Jump','Low Gravity','Fly']:pageNow===1?['Transparency','Menu size','Accent color']:['Save settings','Reset menu','Open Gym Class'];
+   names.forEach((name,i)=>{let y=260+i*98;c.fillStyle='#211b2b';c.fillRect(35,y,954,76);c.strokeStyle='#514263';c.lineWidth=2;c.strokeRect(35,y,954,76);c.fillStyle='#fff';c.font='bold 24px Arial';c.fillText(name,58,y+32);c.fillStyle='#c2b5d2';c.font='16px Arial';c.fillText(pageNow===0?'UI demonstration only':pageNow===1?'Appearance control':'Preview action',58,y+57);if(pageNow===0){let on=document.querySelectorAll('.switch')[i]?.classList.contains('on');c.fillStyle=on?'#873cff':'#51485d';c.beginPath();c.roundRect(860,y+18,90,40,20);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(on?930:880,y+38,15,0,Math.PI*2);c.fill();}});
+   c.fillStyle='#bba9d0';c.font='16px Arial';c.fillText('Aim with controller • Trigger = select • Grip = move panel',38,690);tex.needsUpdate=true;
+  }
+  function addHit(x,y,w,h,fn){let m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({transparent:true,opacity:0,side:THREE.DoubleSide}));m.position.set(x,y,.012);m.userData.fn=fn;group.add(m);hitTargets.push(m)}
+  const X=x=>x/1024*1.45-.725,Y=y=>.51-y/720*1.02,W=w=>w/1024*1.45,H=h=>h/720*1.02;
+  function buildHits(){hitTargets.splice(0).forEach(o=>group.remove(o));addHit(X(120),Y(220),W(180),H(70),()=>{pageNow=(pageNow+2)%3;paint()});addHit(X(900),Y(220),W(180),H(70),()=>{pageNow=(pageNow+1)%3;paint()});let names=pageNow===0?4:3;for(let i=0;i<names;i++){let yy=260+i*98;addHit(0,Y(yy+38),1.35,H(76),()=>{if(pageNow===0){document.querySelectorAll('.switch')[i]?.click()}else if(pageNow===1){if(i===0)document.querySelector('#opacity').value=document.querySelector('#opacity').value==='100'?'70':'100';if(i===1){let s=document.querySelector('#scale');s.value=Number(s.value)>=115?85:Number(s.value)+10;s.dispatchEvent(new Event('input'))}if(i===2){let colors=['#873cff','#278bff','#22b879','#ed4caa'];let current=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();let n=colors.indexOf(current);document.querySelector(`[data-color="${colors[(n+1)%colors.length]}"]`)?.click()}}else{if(i===0)document.querySelector('#save').click();if(i===1)document.querySelector('#reset').click();if(i===2)document.querySelector('#launch').click()}paint()})}}
+  buildHits();paint();const raycaster=new THREE.Raycaster();const controller=renderer.xr.getController(0);scene.add(controller);const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-2)]),new THREE.LineBasicMaterial({color:0xffffff}));controller.add(line);
+  controller.addEventListener('select',()=>{raycaster.setFromXRController(controller);const hits=raycaster.intersectObjects(hitTargets);if(hits.length)hits[0].object.userData.fn()});
+  controller.addEventListener('squeezestart',()=>{dragging=true;let p=new THREE.Vector3();controller.getWorldPosition(p);offset.copy(group.position).sub(p)});controller.addEventListener('squeezeend',()=>dragging=false);
+  const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});await renderer.xr.setSession(session);document.body.classList.add('vr-active');vrStatus.textContent='VR active: point and press trigger; hold grip to move the floating panel.';
+  renderer.setAnimationLoop(()=>{if(dragging){let p=new THREE.Vector3();controller.getWorldPosition(p);group.position.copy(p.add(offset))}renderer.render(scene,camera)});
+  session.addEventListener('end',()=>{renderer.setAnimationLoop(null);renderer.dispose();renderer.domElement.remove();document.body.classList.remove('vr-active');vrStatus.textContent='VR session ended. You can enter again.'});
+ }catch(e){vrStatus.textContent=e.message;}
+});
+</script>
+
+</body></html>
